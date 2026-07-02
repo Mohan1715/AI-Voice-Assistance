@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - JARVIS AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+    <!-- Particle Background -->
+    <div id="particles"></div>
+    
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <span>JARVIS</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="voice">
+                    <i class="fas fa-microphone"></i> Voice Assistant
+                </a>
+                <a href="#" class="nav-item" data-section="notes">
+                    <i class="fas fa-sticky-note"></i> Notes
+                </a>
+                <a href="#" class="nav-item" data-section="tasks">
+                    <i class="fas fa-tasks"></i> Tasks
+                </a>
+                <a href="#" class="nav-item" data-section="reminders">
+                    <i class="fas fa-bell"></i> Reminders
+                </a>
+                <a href="#" class="nav-item" data-section="history">
+                    <i class="fas fa-history"></i> History
+                </a>
+                <a href="#" class="nav-item" data-section="analytics">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{{ url_for('settings') }}" class="nav-item">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, {{ current_user.username }}</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span>{{ current_user.username }}</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Voice Assistant Section -->
+            <section id="voice-section" class="content-section active">
+                <div class="voice-interface">
+                    <div class="ai-core-large">
+                        <div class="core-ring"></div>
+                        <div class="core-ring"></div>
+                        <div class="core-ring"></div>
+                        <div class="core-center">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="voice-controls">
+                        <button id="mic-button" class="mic-button-large">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <p id="voice-status">Click to speak</p>
+                    </div>
+                    
+                    <div class="conversation-box">
+                        <div id="conversation" class="conversation-messages">
+                            <div class="message system">
+                                <i class="fas fa-robot"></i>
+                                <span>Hello! I'm JARVIS. How can I help you today?</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-commands">
+                        <h3>Quick Commands</h3>
+                        <div class="command-buttons">
+                            <button class="cmd-btn" data-command="What time is it?">
+                                <i class="fas fa-clock"></i> Time
+                            </button>
+                            <button class="cmd-btn" data-command="What's the weather?">
+                                <i class="fas fa-cloud-sun"></i> Weather
+                            </button>
+                            <button class="cmd-btn" data-command="Open Chrome">
+                                <i class="fas fa-chrome"></i> Open Chrome
+                            </button>
+                            <button class="cmd-btn" data-command="Search Python tutorials">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Notes Section -->
+            <section id="notes-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-sticky-note"></i> Notes</h2>
+                    <button id="add-note-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i> Add Note
+                    </button>
+                </div>
+                
+                <div id="notes-list" class="notes-grid">
+                    {% for note in notes %}
+                    <div class="note-card" data-note-id="{{ note.id }}">
+                        <div class="note-header">
+                            <h3>{{ note.title }}</h3>
+                            <button class="delete-note-btn" data-note-id="{{ note.id }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <p>{{ note.content }}</p>
+                        <small>{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Tasks Section -->
+            <section id="tasks-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tasks"></i> Tasks</h2>
+                    <button id="add-task-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+                
+                <div id="tasks-list" class="tasks-list">
+                    {% for task in tasks %}
+                    <div class="task-card" data-task-id="{{ task.id }}">
+                        <div class="task-left">
+                            <input type="checkbox" class="task-checkbox" data-task-id="{{ task.id }}" {% if task.is_completed %}checked{% endif %}>
+                            <div class="task-info">
+                                <h3>{{ task.title }}</h3>
+                                {% if task.description %}
+                                <p>{{ task.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="task-right">
+                            <span class="priority-{{ task.priority }}">{{ task.priority }}</span>
+                            <button class="delete-task-btn" data-task-id="{{ task.id }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Reminders Section -->
+            <section id="reminders-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bell"></i> Reminders</h2>
+                    <button id="add-reminder-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i> Add Reminder
+                    </button>
+                </div>
+                
+                <div id="reminders-list" class="reminders-list">
+                    {% for reminder in reminders %}
+                    <div class="reminder-card" data-reminder-id="{{ reminder.id }}">
+                        <div class="reminder-left">
+                            <input type="checkbox" class="reminder-checkbox" data-reminder-id="{{ reminder.id }}" {% if reminder.is_completed %}checked{% endif %}>
+                            <div class="reminder-info">
+                                <h3>{{ reminder.title }}</h3>
+                                {% if reminder.description %}
+                                <p>{{ reminder.description }}</p>
+                                {% endif %}
+                                <small><i class="fas fa-clock"></i> {{ reminder.reminder_time.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                        </div>
+                        <div class="reminder-right">
+                            <button class="delete-reminder-btn" data-reminder-id="{{ reminder.id }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- History Section -->
+            <section id="history-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> Command History</h2>
+                </div>
+                
+                <div id="history-list" class="history-list">
+                    {% for cmd in recent_commands %}
+                    <div class="history-item">
+                        <div class="history-command">
+                            <i class="fas fa-terminal"></i>
+                            <span>{{ cmd.command }}</span>
+                        </div>
+                        <div class="history-response">
+                            <span>{{ cmd.response }}</span>
+                        </div>
+                        <small>{{ cmd.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Analytics Section -->
+            <section id="analytics-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Analytics</h2>
+                </div>
+                
+                <div class="analytics-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-terminal"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-commands">0</h3>
+                            <p>Total Commands</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="success-rate">0%</h3>
+                            <p>Success Rate</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-notes">0</h3>
+                            <p>Total Notes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-tasks">0</h3>
+                            <p>Total Tasks</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Intent Distribution</h3>
+                        <canvas id="intentChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modal for adding notes/tasks/reminders -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Item</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="modal-form">
+                    <div class="form-group">
+                        <label for="modal-title-input">Title</label>
+                        <input type="text" id="modal-title-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-description-input">Description</label>
+                        <textarea id="modal-description-input" rows="3"></textarea>
+                    </div>
+                    <div class="form-group" id="modal-priority-group" style="display: none;">
+                        <label for="modal-priority-input">Priority</label>
+                        <select id="modal-priority-input">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="modal-reminder-time-group" style="display: none;">
+                        <label for="modal-reminder-time-input">Reminder Time</label>
+                        <input type="datetime-local" id="modal-reminder-time-input">
+                    </div>
+                    <button type="submit" class="btn-primary">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/particles.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
