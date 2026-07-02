@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # JARVIS AI - Voice Assistant
 
 A complete AI-powered voice assistant inspired by Jarvis from Iron Man, built with Python, Flask, and modern web technologies. Features voice recognition, natural language processing, system automation, and a futuristic UI.
@@ -335,3 +336,6 @@ For issues or questions:
 ---
 
 **Built with ❤️ using Python, Flask, and AI technologies**
+=======
+# AI-Voice-Assistance
+>>>>>>> 445aa32f59aec927d1335d724705ca5aa104dcb5
